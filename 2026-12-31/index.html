@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI通知 GitHub 热门仓库日报 2026-12-31</title>
+  <style>
+    :root { color-scheme: light; --bg: #f7f9fc; --panel: #fff; --text: #0f172a; --muted: #475569; --soft: #64748b; --line: #d9e2ef; --ink: #08111f; --daily: #1e40af; --weekly: #047857; --monthly: #b45309; --hot: #b42318; --amber: #f59e0b; --shadow: 0 20px 60px rgba(15,23,42,.08); }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top left, #eaf1ff 0, transparent 31rem), linear-gradient(180deg, #f8fbff 0, var(--bg) 34rem); color: var(--text); line-height: 1.55; }
+    header { background: linear-gradient(135deg, #08111f 0%, #102a56 58%, #173b7b 100%); color: #fff; padding: 38px 20px 34px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #bfdbfe; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 5px rgba(245,158,11,.16); }
+    h1 { margin: 0 0 12px; max-width: 780px; font-size: 36px; line-height: 1.12; letter-spacing: 0; }
+    .subtitle { margin: 0; max-width: 820px; color: #d7e3f7; }
+    main { padding: 28px 20px 52px; }
+    h2 { font-size: 24px; margin: 0 0 5px; letter-spacing: 0; }
+    .notice { border: 1px solid #f2d6a2; border-left: 4px solid var(--amber); background: #fffbeb; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; color: #7c4a03; }
+    .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; position: relative; z-index: 2; }
+    .tab { appearance: none; border: 1px solid rgba(148,163,184,.34); background: rgba(255,255,255,.94); color: var(--text); border-radius: 8px; padding: 16px 18px; text-align: left; cursor: pointer; box-shadow: var(--shadow); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease; }
+    .tab:hover { border-color: #93b4e8; box-shadow: 0 22px 70px rgba(30,64,175,.13); }
+    .tab:focus-visible { outline: 3px solid rgba(59,130,246,.36); outline-offset: 3px; }
+    .tab strong, .tab span { display: block; }
+    .tab strong { font-size: 16px; }
+    .tab span { color: var(--soft); font-size: 13px; margin-top: 4px; }
+    .tab.active { color: #fff; border-color: transparent; box-shadow: 0 22px 70px rgba(30,64,175,.22); }
+    .tab.daily.active { background: var(--daily); }
+    .tab.weekly.active { background: var(--weekly); }
+    .tab.monthly.active { background: var(--monthly); }
+    .tab.active span { color: rgba(255,255,255,.82); }
+    .period-panel { display: none; }
+    .period-panel.active { display: block; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 4px 2px 0; }
+    .panel-head p { margin: 0; color: var(--muted); }
+    .panel-head > span { border: 1px solid var(--line); border-radius: 999px; color: #1e3a8a; background: #fff; padding: 5px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; margin-top: 4px; }
+    .rank-list { display: grid; gap: 14px; }
+    .rank-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 8px; padding: 18px; box-shadow: 0 8px 30px rgba(15,23,42,.045); position: relative; overflow: hidden; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+    .rank-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--daily); opacity: .82; }
+    .weekly .rank-card::before { background: var(--weekly); }
+    .monthly .rank-card::before { background: var(--monthly); }
+    .rank-card:hover { border-color: #b9c9dd; box-shadow: 0 18px 46px rgba(15,23,42,.09); transform: translateY(-1px); }
+    .rank-card.top-1 { background: linear-gradient(180deg, #ffffff 0%, #fff9eb 100%); border-color: #f1c56f; box-shadow: 0 24px 76px rgba(245,158,11,.16); }
+    .rank-card.top-1::after { content: "FOCUS"; position: absolute; top: 14px; right: -31px; transform: rotate(35deg); background: var(--amber); color: #111827; font-size: 11px; font-weight: 900; letter-spacing: .08em; padding: 5px 34px; }
+    .rank-card.top-2, .rank-card.top-3 { border-color: #c8d7ec; }
+    .rank-no { color: var(--daily); font-weight: 900; }
+    .rank-no span { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 26px; line-height: 1; }
+    .rank-no small { display: block; margin-top: 6px; color: var(--soft); font-size: 12px; font-weight: 700; }
+    .weekly .rank-no { color: var(--weekly); }
+    .monthly .rank-no { color: var(--monthly); }
+    .rank-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 10px; }
+    h3 { margin: 0 0 9px; font-size: 21px; line-height: 1.22; }
+    h3 a { color: var(--daily); text-decoration: none; overflow-wrap: anywhere; }
+    h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .weekly h3 a { color: var(--weekly); }
+    .monthly h3 a { color: var(--monthly); }
+    .growth { border: 1px solid #f0cc82; border-radius: 8px; color: #78350f; background: #fffbeb; padding: 8px 10px; min-width: 118px; text-align: right; white-space: nowrap; }
+    .growth span, .growth strong { display: block; }
+    .growth span { color: #92400e; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .growth strong { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 15px; margin-top: 1px; }
+    .rank-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rank-badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    .rank-badge b { font-weight: 800; }
+    .rank-badge small { font-size: 11px; font-weight: 600; opacity: .86; }
+    .rank-badge.daily { color: #0f4da1; background: #edf5ff; border-color: #c9defa; }
+    .rank-badge.weekly { color: #076451; background: #eaf8f3; border-color: #bfe7da; }
+    .rank-badge.monthly { color: #8a3d05; background: #fff4e5; border-color: #f4d2a5; }
+    .signal { border: 1px solid #f6c6c2; border-radius: 999px; padding: 4px 9px; font-size: 12px; color: var(--hot); background: #fff4f2; font-weight: 700; }
+    .desc { margin: 0 0 13px; color: #334155; font-size: 15px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .meta span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #344054; background: #fbfcfe; }
+    .topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .topics span { background: #eef5ff; color: #1d4ed8; border: 1px solid #dbeafe; border-radius: 6px; padding: 4px 8px; font-size: 12px; }
+    .topics-label { align-self: center; color: var(--soft); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    .insights { display: grid; gap: 10px; }
+    .insight { border: 1px solid #e4eaf3; border-radius: 8px; background: #fbfdff; padding: 11px 12px; }
+    .insight b { display: block; color: #1e3a8a; font-size: 12px; margin-bottom: 5px; }
+    .insight p { margin: 0; color: #334155; font-size: 13px; }
+    .insight.usecase { background: #eff6ff; border-color: #c9defa; }
+    .insight.android { background: #fff7ed; border-color: #fed7aa; }
+    .insight.android b { color: #92400e; }
+    footer { padding: 20px; color: var(--muted); text-align: center; font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+    @media (max-width: 760px) { .tabs { grid-template-columns: 1fr; } .rank-card { grid-template-columns: 1fr; } .rank-no { margin-bottom: 10px; } .rank-head, .panel-head { display: block; } .growth, .panel-head > span { display: inline-block; margin-top: 8px; text-align: left; } }
+    @media (max-width: 640px) { h1 { font-size: 27px; } main { padding-left: 14px; padding-right: 14px; } .rank-card { padding: 15px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow">GitHub Trending Intelligence</div>
+      <h1>AI通知 GitHub 热门仓库日报 2026-12-31</h1>
+      <p class="subtitle">生成时间：2026/12/31 09:01（Asia/Shanghai） · 去重 40 个仓库 · 数据源 GitHub Trending</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="notice">日榜 16 项，周榜 13 项，月榜 20 项</div>
+    <div class="tabs" role="tablist" aria-label="GitHub Trending 榜单切换"><button class="tab daily active" type="button" data-period="daily">
+    <strong>Daily Top 20</strong>
+    <span>16</span>
+  </button><button class="tab weekly" type="button" data-period="weekly">
+    <strong>Weekly Top 20</strong>
+    <span>13</span>
+  </button><button class="tab monthly" type="button" data-period="monthly">
+    <strong>Monthly Top 20</strong>
+    <span>20</span>
+  </button></div>
+    <section class="period-panel daily active" id="daily" data-period="daily">
+      <div class="panel-head">
+        <div>
+          <h2>Daily Top 20</h2>
+          <p>过去一天增长最快，适合发现突然冒头的新项目。</p>
+        </div>
+        <span>16 个仓库</span>
+      </div>
+      <div class="rank-list"><article class="rank-card top-1">
+<div class="rank-no"><span>#1</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/cursor/plugins" target="_blank" rel="noreferrer">cursor/plugins</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#1<small>2,574</small></span><span class="rank-badge monthly"><b>月榜</b>#19<small>11,475</small></span></div></div><div class="growth"><strong>+2,574 stars</strong></div></div>
+<p class="desc">Cursor plugin specification and official plugins</p>
+<div class="meta"><span>TypeScript</span><span>32,690 stars</span><span>3,452 forks</span><span>未标注</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>cursor/plugins 汇总 Cursor 插件规范和官方插件，为插件结构、能力声明与参考实现提供统一入口。它解决插件作者缺少标准包格式、宿主集成约定和可信示例的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可用官方插件机制封装 Android 研发能力，如 Gradle 诊断、Compose Review、adb 流程和发布检查。重点是声明最小权限、固定工具版本、提供失败回滚与测试样例，而不是把 Cursor 插件当作 App 运行时依赖。</p></div></div></div></article><article class="rank-card top-2">
+<div class="rank-no"><span>#2</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/0x0funky/agent-sprite-forge" target="_blank" rel="noreferrer">0x0funky/agent-sprite-forge</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#2<small>2,326</small></span><span class="rank-badge weekly"><b>周榜</b>#2<small>7,338</small></span><span class="rank-badge monthly"><b>月榜</b>#11<small>8,223</small></span></div></div><div class="growth"><strong>+2,326 stars</strong></div></div>
+<p class="desc">Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser.</p>
+<div class="meta"><span>Python</span><span>14,780 stars</span><span>1,189 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-skills</span><span>antigravity</span><span>claude-code</span><span>codex</span><span>gemini</span><span>grok</span><span>grok-build</span><span>pixel-art</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>为代理提供生成二维角色、动作帧和地图的工作流，将单张角色图整理成游戏可用的素材集。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>在 Android 游戏项目的构建流水线检查精灵图的帧尺寸、锚点和动画命名，再在低端设备验证贴图内存与帧率。</p></div></div></div></article><article class="rank-card top-3">
+<div class="rank-no"><span>#3</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/mattpocock/skills" target="_blank" rel="noreferrer">mattpocock/skills</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#3<small>1,689</small></span></div></div><div class="growth"><strong>+1,689 stars</strong></div></div>
+<p class="desc">Skills for Real Engineers. Straight from my .agents directory.</p>
+<div class="meta"><span>Shell</span><span>362,400 stars</span><span>30,643 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>该仓库收集作者日常使用的工程 Agent Skills，重点是把真实软件开发中的方法和检查步骤整理成可调用流程，而非运行时框架。它解决每次编码任务都从零组织步骤、验证标准因人而异的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可参考其 Skill 的输入、边界与验收写法，为 Android 团队建立需求澄清、Compose Review、Gradle 故障定位、测试先行和发布检查流程；只选实际能缩短反馈链的规则，并用真实仓库任务验证效果。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#4</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/OpenBMB/VoxCPM" target="_blank" rel="noreferrer">OpenBMB/VoxCPM</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#4<small>495</small></span></div></div><div class="growth"><strong>+495 stars</strong></div></div>
+<p class="desc">VoxCPM2: Tokenizer-Free TTS for Multilingual Speech Generation, Creative Voice Design, and True-to-Life Cloning</p>
+<div class="meta"><span>Python</span><span>46,717 stars</span><span>5,287 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>audio</span><span>deeplearning</span><span>minicpm</span><span>multilingual</span><span>python</span><span>pytorch</span><span>speech</span><span>speech-synthesis</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>VoxCPM2 是无 tokenizer 的多语言语音生成模型，支持创意声音设计和高保真声音克隆，主题集中在 speech、speech-synthesis 与 PyTorch。它解决多语言 TTS 自然度、声音定制和克隆一致性问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>移动端落地重点在音频产品链路而非直接运行 Python 模型：客户端负责录音、权限、上传、生成队列、缓存和播放；若转为端侧推理，必须先评估模型格式转换、量化、首包体积、ABI、内存和实时系数，再设计云端回退。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#5</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/pbakaus/impeccable" target="_blank" rel="noreferrer">pbakaus/impeccable</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#5<small>1,065</small></span></div></div><div class="growth"><strong>+1,065 stars</strong></div></div>
+<p class="desc">The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.</p>
+<div class="meta"><span>Rust</span><span>134,018 stars</span><span>8,205 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-skills</span><span>ai</span><span>anti-slop</span><span>design</span><span>slop</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>Impeccable 为编码 Agent 提供界面设计词汇和审查入口，当前 description 明确提到 polish、bolder、critique、audit，topics 指向设计与生成内容质量。它帮助将模糊的美化要求变成可执行的调整和检查，减少套用通用样式及未经审阅就交付页面的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可将设计规则组织方式迁移到 Android 团队，把颜色、排版、间距、无障碍和状态规范写成 token 与验收清单，再用截图检查 Agent 产出的 Compose 页面。它不是现成 Compose 组件库，网页审查结果仍需结合 TalkBack、字体缩放和原生交互验证。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#6</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/BitterSecurity/Decepticon" target="_blank" rel="noreferrer">BitterSecurity/Decepticon</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#6<small>2,052</small></span><span class="rank-badge weekly"><b>周榜</b>#12<small>8,483</small></span><span class="rank-badge monthly"><b>月榜</b>#1<small>24,528</small></span></div></div><div class="growth"><strong>+2,052 stars</strong></div></div>
+<p class="desc">Autonomous Hacking Agent for Red Team</p>
+<div class="meta"><span>Python</span><span>32,109 stars</span><span>5,650 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent</span><span>ai</span><span>ai-penetration-testing</span><span>aof</span><span>autonomous-exploit-testing</span><span>cybersecurity</span><span>generative-ai</span><span>hacking</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>仓库将自身定位为红队安全评估代理。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴安全报告的证据结构，为自有 Android 应用记录权限配置、审查结论与修复状态，并在 CI 核查 Manifest 配置。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#7</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noreferrer">infiniflow/ragflow</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#7<small>635</small></span></div></div><div class="growth"><strong>+635 stars</strong></div></div>
+<p class="desc">RAGFlow is an agent-native database: a Retrieval-Augmented Generation (RAG) engine that grew into context infrastructure.</p>
+<div class="meta"><span>Go</span><span>97,221 stars</span><span>11,916 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-harness</span><span>agent-native-database</span><span>agentic-ai</span><span>agentic-retrieval</span><span>agentic-search</span><span>ai</span><span>ai-agents</span><span>context-engine</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>将文档按模板切分并组织成可检索知识，为代理提供回答所需的上下文。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可在服务端运行检索，Android 展示答案和原文引用，并用固定问答覆盖空结果、过期索引和断网恢复。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#8</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/thisnick/agent-wechat" target="_blank" rel="noreferrer">thisnick/agent-wechat</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#8<small>1,024</small></span></div></div><div class="growth"><strong>+1,024 stars</strong></div></div>
+<p class="desc">Paused. Updates: thisnick.me/updates</p>
+<div class="meta"><span>HTML</span><span>5,778 stars</span><span>2,335 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>第三方微信客户端，以共享后端向桌面界面、命令行、HTTP API 和 OpenClaw 提供会话与媒体功能。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴同一消息后端服务多个入口的设计。在自有聊天应用中，让界面和通知通过同一 Repository 读取会话，并用消息 ID 校验断线补拉与实时事件合并时的去重。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#9</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/coreyhaines31/marketingskills" target="_blank" rel="noreferrer">coreyhaines31/marketingskills</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#9<small>313</small></span></div></div><div class="growth"><strong>+313 stars</strong></div></div>
+<p class="desc">Marketing skills for Claude Code and AI agents. CRO, copywriting, SEO, analytics, and growth engineering.</p>
+<div class="meta"><span>JavaScript</span><span>69,933 stars</span><span>10,484 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-skills</span><span>ai-agents</span><span>ai-seo</span><span>claude</span><span>claude-code</span><span>claude-code-plugin</span><span>claude-skills</span><span>codex</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>marketingskills 将 CRO、文案、SEO、分析和增长工程方法封装成 Claude Code 与 AI Agent 可调用的技能。它解决营销方法散落在个人经验中、分析与内容生产缺少一致流程的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>它不直接改进 Android 架构，但可支持商店文案、首屏价值表达、埋点方案和实验复盘。应把 Skill 输出转成可验证的事件、漏斗和 A/B 假设，由 Android 实现埋点与实验开关，避免让生成文案替代数据结论。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#10</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/opendatalab/MinerU" target="_blank" rel="noreferrer">opendatalab/MinerU</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#10<small>403</small></span><span class="rank-badge weekly"><b>周榜</b>#7<small>3,770</small></span></div></div><div class="growth"><strong>+403 stars</strong></div></div>
+<p class="desc">Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows.</p>
+<div class="meta"><span>Python</span><span>89,734 stars</span><span>7,229 forks</span><span>NOASSERTION</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai4science</span><span>document-analysis</span><span>docx</span><span>extract-data</span><span>iwork</span><span>layout-analysis</span><span>ocr</span><span>parser</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>解析 PDF 和 Office 文档的版面与文字，生成供下游使用的 Markdown 或 JSON。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可通过系统文档选择器上传文件到解析服务，对扫描件、表格和解析失败分别展示进度和结果。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#11</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/firecrawl/firecrawl" target="_blank" rel="noreferrer">firecrawl/firecrawl</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#11<small>515</small></span></div></div><div class="growth"><strong>+515 stars</strong></div></div>
+<p class="desc">Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.</p>
+<div class="meta"><span>TypeScript</span><span>226,398 stars</span><span>11,803 forks</span><span>AGPL-3.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai</span><span>ai-agents</span><span>ai-crawler</span><span>ai-scraping</span><span>ai-search</span><span>crawler</span><span>data-extraction</span><span>html-to-markdown</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>将网站搜索、抓取和结构化提取统一为 API，并提供本地二进制、自托管服务和 SDK，把网页转换成适合代理检索的 Markdown，减少逐个站点适配解析逻辑。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可在后端为 Android 知识检索功能准备网页内容，保留来源、抓取时间和正文版本。客户端按内容版本缓存，并测试空正文、失效来源和超时的展示。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#12</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/obra/superpowers" target="_blank" rel="noreferrer">obra/superpowers</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#12<small>541</small></span></div></div><div class="growth"><strong>+541 stars</strong></div></div>
+<p class="desc">An agentic skills framework &amp; software development methodology that works.</p>
+<div class="meta"><span>Shell</span><span>346,137 stars</span><span>30,664 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai</span><span>brainstorming</span><span>coding</span><span>obra</span><span>sdlc</span><span>skills</span><span>subagent-driven-development</span><span>superpowers</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>Superpowers 把头脑风暴、开发方法、技能调用和子任务协作组织成 Agent 化软件开发框架。它解决复杂编码任务直接开写、过程缺少验证门槛和团队方法难复用的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可把 Android 需求固化为“澄清—测试—实现—真机验证—Review”流程，要求每阶段输出可检查产物；适合模块迁移与功能开发，但不应为了套框架制造多余文档或子任务，最终以 Gradle 测试和设备行为为准。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#13</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/physicsdolphin/nv-uefi-unlocker" target="_blank" rel="noreferrer">physicsdolphin/nv-uefi-unlocker</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#13<small>1,170</small></span></div></div><div class="growth"><strong>+1,170 stars</strong></div></div>
+<p class="desc">UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -&gt; FWSEC/WPR2 -&gt; signed Booter -&gt; general-purpose arbitrary-PLM-attack falcgen-payload. Verified on most RTX 20 30 40 &amp; GTX 16 Series.</p>
+<div class="meta"><span>Rust</span><span>5,890 stars</span><span>456 forks</span><span>GPL-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ad10x</span><span>ada</span><span>ampere</span><span>ga10x</span><span>gpc</span><span>gpu-unlock</span><span>linux</span><span>nv-uefi-unlocker</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>面向特定 NVIDIA 显卡的 UEFI 阶段硬件研究，关注驱动加载前的 GPU 能力配置与型号兼容性。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可迁移其按硬件型号记录兼容性的做法。为 Android 渲染功能建立 GPU 与驱动版本测试矩阵，验证通过系统 API 探测能力后的功能降级。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#14</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/yushui2022/Moltskin-Browser" target="_blank" rel="noreferrer">yushui2022/Moltskin-Browser</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#14<small>520</small></span></div></div><div class="growth"><strong>+520 stars</strong></div></div>
+<p class="desc">Open-source anti-detect fingerprint browser built on patched Chromium — isolated profiles, proxies &amp; local runtime for AI agents (Claude, GPT/Codex, Antigravity &amp; MCP).</p>
+<div class="meta"><span>Python</span><span>2,813 stars</span><span>426 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai-agent</span><span>anti-detect-browser</span><span>browser-automation</span><span>claude-code</span><span>fingerprint-browser</span><span>mcp</span><span>mcp-server</span><span>multi-profile</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>基于修改版 Chromium 为代理提供隔离浏览器配置、代理和本地运行环境。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可参考配置隔离与权限边界，为 Android WebView 按账号维护 Cookie、代理和清理策略，避免会话串用。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#15</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noreferrer">NousResearch/hermes-agent</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#15<small>776</small></span></div></div><div class="growth"><strong>+776 stars</strong></div></div>
+<p class="desc">The agent that grows with you</p>
+<div class="meta"><span>Python</span><span>278,231 stars</span><span>63,953 forks</span><span>NOASSERTION</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai</span><span>ai-agent</span><span>ai-agents</span><span>anthropic</span><span>chatgpt</span><span>claude</span><span>claude-code</span><span>codex</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>NousResearch/hermes-agent 主要用来让 AI Agent 执行跨步骤任务、调用工具并编排复杂工作流。它解决的核心问题是：把人工拆任务、查资料、改代码、验证结果的链路自动化。结合当前项目材料看，The agent that grows with you</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>对 Android 开发者来说，NousResearch/hermes-agent 的价值不一定是直接引入依赖，而是把它的做法转化到移动端研发链路。你可以重点借鉴：用于需求拆解、影响面分析、生成测试、崩溃日志归因和旧页面重构计划。落地建议：先选一个真实 Android 模块，例如登录、首页 Feed、直播间、WebView 容器或设置页，把相关代码、接口文档、埋点和历史问题整理成上下文，再用该项目体现出的能力去辅助改造计划、代码审查、测试补齐或工具化建设。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#16</span><small>日榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/togg53192-cmd/jailbreaks" target="_blank" rel="noreferrer">togg53192-cmd/jailbreaks</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#16<small>1,164</small></span></div></div><div class="growth"><strong>+1,164 stars</strong></div></div>
+<p class="desc">LIST OF ALL MY JAILBREAKS</p>
+<div class="meta"><span>未标注</span><span>32,965 stars</span><span>6,814 forks</span><span>未标注</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>该仓库收集针对不同模型的系统提示、角色定义、工作区策略和配置样本，README 将其描述为研究指令冲突与提示操纵的材料。它适合观察不可信文本如何尝试影响模型行为；收录样本不证明对应模型存在稳定漏洞，也不代表这些指令具有授权效力。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>与 Android 主要是 AI 安全测试间接相关。可为 App 内助手构建受控的提示注入回归集，验证网页、附件和检索结果不能提升为工具权限，并检查敏感数据外发与操作确认边界。只分析样本和防护结果，不把第三方提示复制为团队 Agent 的可信全局指令。</p></div></div></div></article></div>
+    </section>
+<section class="period-panel weekly" id="weekly" data-period="weekly">
+      <div class="panel-head">
+        <div>
+          <h2>Weekly Top 20</h2>
+          <p>过去一周持续升温，能过滤掉一部分短时波动。</p>
+        </div>
+        <span>13 个仓库</span>
+      </div>
+      <div class="rank-list"><article class="rank-card top-1">
+<div class="rank-no"><span>#1</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/Thysrael/Horizon" target="_blank" rel="noreferrer">Thysrael/Horizon</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#1<small>8,288</small></span><span class="rank-badge monthly"><b>月榜</b>#10<small>9,290</small></span></div></div><div class="growth"><strong>+8,288 stars</strong></div></div>
+<p class="desc">📡 Your personal AI news radar. Less noise, more signal. | 用 AI 构建你专属的新闻雷达</p>
+<div class="meta"><span>Python</span><span>24,575 stars</span><span>3,165 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>aggregator</span><span>feishu-bot</span><span>llm</span><span>mcp</span><span>news</span><span>openclaw</span><span>personal-assistant</span><span>python</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>Horizon 是 AI 新闻聚合与日报工具，description 描述中英文简报，aggregator、news、webhook 和 MCP 等 topics 指向采集、整理及推送流程。它解决多源资讯难持续筛选和定时汇总的问题；摘要仍需保留原文来源与发布时间。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴本项目日报链路，将采集、去重、分析、发布和通知设为独立阶段，发布验收通过才推送。Android 阅读端可实现缓存、来源跳转和已读状态；定时抓取宜在服务端执行，防止手机后台限制导致漏发。</p></div></div></div></article><article class="rank-card top-2">
+<div class="rank-no"><span>#2</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/0x0funky/agent-sprite-forge" target="_blank" rel="noreferrer">0x0funky/agent-sprite-forge</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#2<small>2,326</small></span><span class="rank-badge weekly"><b>周榜</b>#2<small>7,338</small></span><span class="rank-badge monthly"><b>月榜</b>#11<small>8,223</small></span></div></div><div class="growth"><strong>+7,338 stars</strong></div></div>
+<p class="desc">Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser.</p>
+<div class="meta"><span>Python</span><span>14,780 stars</span><span>1,189 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-skills</span><span>antigravity</span><span>claude-code</span><span>codex</span><span>gemini</span><span>grok</span><span>grok-build</span><span>pixel-art</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>为代理提供生成二维角色、动作帧和地图的工作流，将单张角色图整理成游戏可用的素材集。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>在 Android 游戏项目的构建流水线检查精灵图的帧尺寸、锚点和动画命名，再在低端设备验证贴图内存与帧率。</p></div></div></div></article><article class="rank-card top-3">
+<div class="rank-no"><span>#3</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/kalil0321/reverse-api-engineer" target="_blank" rel="noreferrer">kalil0321/reverse-api-engineer</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#3<small>7,506</small></span><span class="rank-badge monthly"><b>月榜</b>#12<small>11,142</small></span></div></div><div class="growth"><strong>+7,506 stars</strong></div></div>
+<p class="desc">Reverse engineer any website into a typed API client. Works with Claude Code, Codex, Cursor and OpenCode.</p>
+<div class="meta"><span>Python</span><span>16,108 stars</span><span>1,493 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>将网页使用的接口整理成带类型的客户端代码。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴类型化契约的思路，基于团队维护的 OpenAPI 文档生成 Kotlin 接口，并用 MockWebServer 验证响应兼容性。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#4</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/NVIDIA/NOCA" target="_blank" rel="noreferrer">NVIDIA/NOCA</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#4<small>4,788</small></span></div></div><div class="growth"><strong>+4,788 stars</strong></div></div>
+<p class="desc">NVIDIA Open Computer Agent (NOCA): a computer-use agent and CLI for desktop, browser, and terminal workflows on isolated target machines.</p>
+<div class="meta"><span>Python</span><span>14,975 stars</span><span>1,364 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>研究代理在隔离机器上完成桌面、浏览器和终端任务的表现，并通过运行记录分析任务失败的环节。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可为自有 App 的模拟器回归保留操作记录、页面状态和断言，让失败用例可以在相同初始状态下复跑。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#5</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" target="_blank" rel="noreferrer">nextlevelbuilder/ui-ux-pro-max-skill</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#5<small>8,594</small></span></div></div><div class="growth"><strong>+8,594 stars</strong></div></div>
+<p class="desc">An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.</p>
+<div class="meta"><span>Python</span><span>176,655 stars</span><span>18,252 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai-skills</span><span>antigravity</span><span>claude</span><span>claude-code</span><span>codex</span><span>command-line</span><span>copilot</span><span>cursor-ai</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>为编码助手提供跨平台 UI 设计参考，涵盖移动端与 Web 的布局和视觉决策。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可将配色、排版与交互建议映射到已有 Compose 主题，再用 Preview 和真机检查字体缩放及触控区域。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#6</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/Panniantong/Agent-Reach" target="_blank" rel="noreferrer">Panniantong/Agent-Reach</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#6<small>8,092</small></span></div></div><div class="growth"><strong>+8,092 stars</strong></div></div>
+<p class="desc">Give your AI agent eyes to see the entire internet. Read &amp; search Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu — one CLI, zero API fees.</p>
+<div class="meta"><span>Python</span><span>131,250 stars</span><span>11,768 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-infrastructure</span><span>ai-agent</span><span>ai-search</span><span>automation</span><span>bilibili</span><span>claude-code</span><span>cli</span><span>cursor</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>Agent-Reach 用一个 CLI 统一读取和搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书等站点，并替 Agent 处理连接器安装与健康检查。它解决跨平台信息获取接口碎片化、API 费用高和浏览器采集链路易失效的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>它主要提升 Android 工程师的调研与自动化效率，不应嵌入 App。可把竞品反馈、SDK issue 和技术资料检索封装成研发命令；其连接器抽象、健康检查和降级策略也可迁移到多数据源 App 的 Repository 层与端到端 WebView 验证。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#7</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/opendatalab/MinerU" target="_blank" rel="noreferrer">opendatalab/MinerU</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#10<small>403</small></span><span class="rank-badge weekly"><b>周榜</b>#7<small>3,770</small></span></div></div><div class="growth"><strong>+3,770 stars</strong></div></div>
+<p class="desc">Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows.</p>
+<div class="meta"><span>Python</span><span>89,734 stars</span><span>7,229 forks</span><span>NOASSERTION</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai4science</span><span>document-analysis</span><span>docx</span><span>extract-data</span><span>iwork</span><span>layout-analysis</span><span>ocr</span><span>parser</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>解析 PDF 和 Office 文档的版面与文字，生成供下游使用的 Markdown 或 JSON。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可通过系统文档选择器上传文件到解析服务，对扫描件、表格和解析失败分别展示进度和结果。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#8</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/sergebulaev/linkedin-skills" target="_blank" rel="noreferrer">sergebulaev/linkedin-skills</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#8<small>2,790</small></span></div></div><div class="growth"><strong>+2,790 stars</strong></div></div>
+<p class="desc">Claude skills for LinkedIn. 12 Claude Code and Codex skills that write human-sounding LinkedIn posts, craft comments that get noticed, analyze your feed, and build a publishing cadence, all from your terminal. Content engineering by Creative Content Crafts. MIT.</p>
+<div class="meta"><span>Python</span><span>9,616 stars</span><span>1,230 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-skill</span><span>agent-skills</span><span>ai-agents</span><span>ai-content</span><span>ai-marketing</span><span>anthropic</span><span>awesome-claude</span><span>claude-code</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>为代理整理 LinkedIn 帖子草拟、内容分析和发布节奏规划流程。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴先草拟再确认的流程，在 Android 发布界面展示改写预览并保存可恢复草稿。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#9</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/hacksider/Deep-Live-Cam" target="_blank" rel="noreferrer">hacksider/Deep-Live-Cam</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#9<small>2,399</small></span></div></div><div class="growth"><strong>+2,399 stars</strong></div></div>
+<p class="desc">real time face swap and one-click video deepfake with only a single image</p>
+<div class="meta"><span>Python</span><span>103,561 stars</span><span>14,990 forks</span><span>AGPL-3.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai</span><span>ai-deep-fake</span><span>ai-face</span><span>ai-webcam</span><span>artificial-intelligence</span><span>deep-fake</span><span>deepfake</span><span>deepfake-webcam</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>将单张人脸图像用于实时视频换脸和视觉特效演示。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴实时媒体处理的性能测试方法，用合成视频测量 CameraX 预览延迟、掉帧和热降频，并复查退出页面后的相机资源释放。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#10</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/anhao/ai-pose-gallery-zh" target="_blank" rel="noreferrer">anhao/ai-pose-gallery-zh</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#10<small>2,377</small></span></div></div><div class="growth"><strong>+2,377 stars</strong></div></div>
+<p class="desc">Open-source AI Character Reference Workbench &amp; ComfyUI Plugin — 4-in-1 gallery with 1,000 Original Character Sheets (3-view + outfit breakdown), Pose (Depth), Costume &amp; Portrait + GPT Image, Gemini, Qwen, Doubao, PixAI &amp; ComfyUI Studio (中文 / EN / ไทย)</p>
+<div class="meta"><span>TypeScript</span><span>13,381 stars</span><span>3,393 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai-art</span><span>character-design</span><span>character-reference</span><span>character-sheet</span><span>chinese</span><span>cloudflare-pages</span><span>cloudflare-workers</span><span>comfyui</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>集中管理角色三视图、姿势深度图、服装和人像参考，并提供角色合成界面及 ComfyUI 插件，方便创作者组合素材。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴其参考图库设计，用分页和分级缩略图控制 Compose 网格的内存，再测试高清预览、列表位置恢复与多语言布局。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#11</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/Gamer92000/echo-dot-assist" target="_blank" rel="noreferrer">Gamer92000/echo-dot-assist</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#11<small>1,662</small></span></div></div><div class="growth"><strong>+1,662 stars</strong></div></div>
+<p class="desc">Turn Amazon Echos (Echo Dot 3, Echo Dot 2, Echo 2) into local Home Assistant voice satellites. Keeps Amazon&#x27;s mic processing and wake word engine, replaces Alexa with a small C daemon speaking ESPHome or Wyoming. Multiroom music via Music Assistant, Bluetooth speaker and proxy, no cloud.</p>
+<div class="meta"><span>C</span><span>4,703 stars</span><span>422 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>assist</span><span>echo-dot</span><span>esphome-api</span><span>home-assistant</span><span>music-assistant</span><span>sendspin</span><span>voice-assistant</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>让兼容的 Echo 设备充当 Home Assistant 的本地语音终端，通过 ESPHome 或 Wyoming 把语音事件交给本地服务。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可参考端侧唤醒与语音会话分离的方式，测试录音权限撤销、局域网断开及前台服务退出时的状态与资源释放。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#12</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/BitterSecurity/Decepticon" target="_blank" rel="noreferrer">BitterSecurity/Decepticon</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#6<small>2,052</small></span><span class="rank-badge weekly"><b>周榜</b>#12<small>8,483</small></span><span class="rank-badge monthly"><b>月榜</b>#1<small>24,528</small></span></div></div><div class="growth"><strong>+8,483 stars</strong></div></div>
+<p class="desc">Autonomous Hacking Agent for Red Team</p>
+<div class="meta"><span>Python</span><span>32,109 stars</span><span>5,650 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent</span><span>ai</span><span>ai-penetration-testing</span><span>aof</span><span>autonomous-exploit-testing</span><span>cybersecurity</span><span>generative-ai</span><span>hacking</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>仓库将自身定位为红队安全评估代理。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴安全报告的证据结构，为自有 Android 应用记录权限配置、审查结论与修复状态，并在 CI 核查 Manifest 配置。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#13</span><small>周榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/Leonxlnx/cinetic" target="_blank" rel="noreferrer">Leonxlnx/cinetic</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#13<small>5,078</small></span><span class="rank-badge monthly"><b>月榜</b>#2<small>14,739</small></span></div></div><div class="growth"><strong>+5,078 stars</strong></div></div>
+<p class="desc">Cinematic launch films and motion design from code, directed by your coding agent.</p>
+<div class="meta"><span>TypeScript</span><span>16,380 stars</span><span>1,053 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-skills</span><span>claude-code</span><span>claude-skills</span><span>launch-video</span><span>motion-design</span><span>remotion</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>用编程代理与 Remotion 编排产品发布短片，将分镜、动画和音效保存在可编辑的代码工程中，便于随功能迭代重新渲染。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可把 Android 新功能演示拆成固定镜头和可复用字幕轨道，用稳定的模拟数据录制页面，再在视频工程中替换镜头，避免每次版本更新重做整片。</p></div></div></div></article></div>
+    </section>
+<section class="period-panel monthly" id="monthly" data-period="monthly">
+      <div class="panel-head">
+        <div>
+          <h2>Monthly Top 20</h2>
+          <p>过去一个月长期热门，更适合判断趋势和生态方向。</p>
+        </div>
+        <span>20 个仓库</span>
+      </div>
+      <div class="rank-list"><article class="rank-card top-1">
+<div class="rank-no"><span>#1</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/BitterSecurity/Decepticon" target="_blank" rel="noreferrer">BitterSecurity/Decepticon</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#6<small>2,052</small></span><span class="rank-badge weekly"><b>周榜</b>#12<small>8,483</small></span><span class="rank-badge monthly"><b>月榜</b>#1<small>24,528</small></span></div></div><div class="growth"><strong>+24,528 stars</strong></div></div>
+<p class="desc">Autonomous Hacking Agent for Red Team</p>
+<div class="meta"><span>Python</span><span>32,109 stars</span><span>5,650 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent</span><span>ai</span><span>ai-penetration-testing</span><span>aof</span><span>autonomous-exploit-testing</span><span>cybersecurity</span><span>generative-ai</span><span>hacking</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>仓库将自身定位为红队安全评估代理。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴安全报告的证据结构，为自有 Android 应用记录权限配置、审查结论与修复状态，并在 CI 核查 Manifest 配置。</p></div></div></div></article><article class="rank-card top-2">
+<div class="rank-no"><span>#2</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/Leonxlnx/cinetic" target="_blank" rel="noreferrer">Leonxlnx/cinetic</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#13<small>5,078</small></span><span class="rank-badge monthly"><b>月榜</b>#2<small>14,739</small></span></div></div><div class="growth"><strong>+14,739 stars</strong></div></div>
+<p class="desc">Cinematic launch films and motion design from code, directed by your coding agent.</p>
+<div class="meta"><span>TypeScript</span><span>16,380 stars</span><span>1,053 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-skills</span><span>claude-code</span><span>claude-skills</span><span>launch-video</span><span>motion-design</span><span>remotion</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>用编程代理与 Remotion 编排产品发布短片，将分镜、动画和音效保存在可编辑的代码工程中，便于随功能迭代重新渲染。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可把 Android 新功能演示拆成固定镜头和可复用字幕轨道，用稳定的模拟数据录制页面，再在视频工程中替换镜头，避免每次版本更新重做整片。</p></div></div></div></article><article class="rank-card top-3">
+<div class="rank-no"><span>#3</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/google-gemini/demolab" target="_blank" rel="noreferrer">google-gemini/demolab</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#3<small>9,640</small></span></div></div><div class="growth"><strong>+9,640 stars</strong></div></div>
+<p class="desc">Skills, prompts, and scripts used to build and reproduce Gemini model demos</p>
+<div class="meta"><span>JavaScript</span><span>12,106 stars</span><span>751 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>收录复现 Gemini 模型演示所需的 Skills、提示词和脚本，便于在一致条件下重跑演示。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可把 Android 多模态功能的演示素材、提示词和期望结果一起版本化，并用同一组图片比较模型升级前后的输出。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#4</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/jesdga95/basalt" target="_blank" rel="noreferrer">jesdga95/basalt</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#4<small>8,831</small></span></div></div><div class="growth"><strong>+8,831 stars</strong></div></div>
+<p class="desc">Local inference engine optimized for NVIDIA Blackwell</p>
+<div class="meta"><span>C++</span><span>11,238 stars</span><span>1,976 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>blackwell</span><span>cuda</span><span>llm-inference</span><span>local-llm</span><span>moe</span><span>nvidia</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>针对 NVIDIA Blackwell 的本地语言模型推理引擎，可将部分混合专家模型参数放入系统内存，并提供 OpenAI 与 Anthropic 兼容的服务接口。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可作为 Android 聊天原型的测试后端，用同一组长短输入验证首字延迟、流式取消与重连，区分服务端推理时间和手机端渲染开销。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#5</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/BaaRai/ARTEX" target="_blank" rel="noreferrer">BaaRai/ARTEX</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#5<small>34,314</small></span></div></div><div class="growth"><strong>+34,314 stars</strong></div></div>
+<p class="desc">ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.</p>
+<div class="meta"><span>Go</span><span>59,801 stars</span><span>21,513 forks</span><span>AGPL-3.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai</span><span>ai-agents</span><span>artex</span><span>autonomous-agents</span><span>bug-bounty</span><span>docker</span><span>golang</span><span>linux</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>自托管安全评估系统，项目强调将发现与证据关联，并支持不同模型。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴证据关联方式，为自有 Android 应用的权限审计记录组件、版本和修复验证结果。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#6</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/langbot-app/LangBot" target="_blank" rel="noreferrer">langbot-app/LangBot</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#6<small>8,916</small></span></div></div><div class="growth"><strong>+8,916 stars</strong></div></div>
+<p class="desc">AI agents that work in your chats - 让 AI 在对话里干活 / Workflow、Agent、Knowledge、Plugins / Bots for Discord / Slack / LINE / Telegram / WeChat(企业微信, 企微智能机器人, 公众号) / 飞书 / 钉钉 / QQ / WhatsApp / Matrix e.g. Integrated with ChatGPT(GPT Astra), DeepSeek, Dify, n8n, Langflow, Coze, Claude, Gemini, GLM, Ollama, SiliconFlow, Kimi, openclaw / hermes agent, Multica</p>
+<div class="meta"><span>Python</span><span>28,115 stars</span><span>2,647 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent</span><span>coze</span><span>deepseek</span><span>dify</span><span>dingtalk</span><span>discord</span><span>feishu</span><span>kook</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>将语言模型和知识库接入钉钉、飞书等即时通讯平台，通过插件和工作流处理对话与事件。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可作为移动端聊天原型的后端参考，用固定事件流验证消息去重、流式更新和后台恢复，并在服务端统一限流。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#7</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/stablyai/orca" target="_blank" rel="noreferrer">stablyai/orca</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#7<small>81,784</small></span></div></div><div class="growth"><strong>+81,784 stars</strong></div></div>
+<p class="desc">Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime.</p>
+<div class="meta"><span>TypeScript</span><span>225,933 stars</span><span>14,758 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ade</span><span>agent-ide</span><span>ai-agents</span><span>automation</span><span>bot</span><span>claude-code</span><span>codex</span><span>ghostty</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>Orca 自称面向并行 Agent 集群的 ADE，可在桌面、移动端和远程运行环境中运行不同编码 Agent，并使用用户已有订阅。它针对多个 Agent 的启动、并行执行和跨环境管理缺少统一工作台的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴 Android 团队的并行任务编排：功能、测试和代码 Review 使用独立 worktree/构建环境，记录每个 Agent 的文件范围和 Gradle 结果；真正涉及设备的任务通过隔离模拟器执行，避免共享 emulator 状态导致互相干扰。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#8</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/openai/plugins" target="_blank" rel="noreferrer">openai/plugins</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#8<small>5,336</small></span></div></div><div class="growth"><strong>+5,336 stars</strong></div></div>
+<p class="desc">OpenAI Plugins</p>
+<div class="meta"><span>JavaScript</span><span>13,663 stars</span><span>1,583 forks</span><span>未标注</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>该仓库当前可用信息只标注为 OpenAI Plugins，description、README 摘要与 topics 没有提供足够细节，因此无法可靠判断具体插件规范、运行时或示例范围；主要用途需以仓库内实际目录和文档为准。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>与 Android 的直接关联目前未标注。评估前应先确认是否包含移动开发、接口协议或代码生成能力；若只是通用插件集合，可迁移的是插件权限、清单、版本与审计机制，不应假定能够直接接入 Android 工程。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#9</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noreferrer">VoltAgent/awesome-design-md</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#9<small>20,045</small></span></div></div><div class="growth"><strong>+20,045 stars</strong></div></div>
+<p class="desc">A collection of DESIGN.md files analysis by popular brand design systems. Drop one into your project and let coding agents generate a matching UI.</p>
+<div class="meta"><span>未标注</span><span>149,381 stars</span><span>15,804 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>awesome-list</span><span>design-md</span><span>design-system</span><span>design-tokens</span><span>figma</span><span>landing-page</span><span>vibe-coding</span><span>vibe-design</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>收集描述品牌设计系统的 DESIGN.md，供编码代理读取视觉约定。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可用同样的文件结构记录团队自己的 Compose 主题、字号和控件状态，并用 Preview 核对生成界面。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#10</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/Thysrael/Horizon" target="_blank" rel="noreferrer">Thysrael/Horizon</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#1<small>8,288</small></span><span class="rank-badge monthly"><b>月榜</b>#10<small>9,290</small></span></div></div><div class="growth"><strong>+9,290 stars</strong></div></div>
+<p class="desc">📡 Your personal AI news radar. Less noise, more signal. | 用 AI 构建你专属的新闻雷达</p>
+<div class="meta"><span>Python</span><span>24,575 stars</span><span>3,165 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>aggregator</span><span>feishu-bot</span><span>llm</span><span>mcp</span><span>news</span><span>openclaw</span><span>personal-assistant</span><span>python</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>Horizon 是 AI 新闻聚合与日报工具，description 描述中英文简报，aggregator、news、webhook 和 MCP 等 topics 指向采集、整理及推送流程。它解决多源资讯难持续筛选和定时汇总的问题；摘要仍需保留原文来源与发布时间。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴本项目日报链路，将采集、去重、分析、发布和通知设为独立阶段，发布验收通过才推送。Android 阅读端可实现缓存、来源跳转和已读状态；定时抓取宜在服务端执行，防止手机后台限制导致漏发。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#11</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/0x0funky/agent-sprite-forge" target="_blank" rel="noreferrer">0x0funky/agent-sprite-forge</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#2<small>2,326</small></span><span class="rank-badge weekly"><b>周榜</b>#2<small>7,338</small></span><span class="rank-badge monthly"><b>月榜</b>#11<small>8,223</small></span></div></div><div class="growth"><strong>+8,223 stars</strong></div></div>
+<p class="desc">Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser.</p>
+<div class="meta"><span>Python</span><span>14,780 stars</span><span>1,189 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-skills</span><span>antigravity</span><span>claude-code</span><span>codex</span><span>gemini</span><span>grok</span><span>grok-build</span><span>pixel-art</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>为代理提供生成二维角色、动作帧和地图的工作流，将单张角色图整理成游戏可用的素材集。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>在 Android 游戏项目的构建流水线检查精灵图的帧尺寸、锚点和动画命名，再在低端设备验证贴图内存与帧率。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#12</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/kalil0321/reverse-api-engineer" target="_blank" rel="noreferrer">kalil0321/reverse-api-engineer</a></h3>
+<div class="rank-badges"><span class="rank-badge weekly"><b>周榜</b>#3<small>7,506</small></span><span class="rank-badge monthly"><b>月榜</b>#12<small>11,142</small></span></div></div><div class="growth"><strong>+11,142 stars</strong></div></div>
+<p class="desc">Reverse engineer any website into a typed API client. Works with Claude Code, Codex, Cursor and OpenCode.</p>
+<div class="meta"><span>Python</span><span>16,108 stars</span><span>1,493 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>将网页使用的接口整理成带类型的客户端代码。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴类型化契约的思路，基于团队维护的 OpenAPI 文档生成 Kotlin 接口，并用 MockWebServer 验证响应兼容性。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#13</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/google-gemini/gemini-skills" target="_blank" rel="noreferrer">google-gemini/gemini-skills</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#13<small>3,922</small></span></div></div><div class="growth"><strong>+3,922 stars</strong></div></div>
+<p class="desc">Skills for the Gemini API, SDK and model/agent interactions</p>
+<div class="meta"><span>Python</span><span>8,784 stars</span><span>860 forks</span><span>Apache-2.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>gemini</span><span>gemini-api</span><span>skills</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>为 AI 编程代理提供 Gemini API、SDK 和模型交互的开发指引，让代理在编写集成代码时有明确的文档入口和调用参考。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可借鉴这种将 API 指引写成 Skill 的方式，把项目已采用的 Gemini 接入路径、流式状态和错误处理约定沉淀到仓库，并用模拟响应验证取消和断网后的界面行为。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#14</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/mksglu/context-mode" target="_blank" rel="noreferrer">mksglu/context-mode</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#14<small>11,002</small></span></div></div><div class="growth"><strong>+11,002 stars</strong></div></div>
+<p class="desc">Free, local plugin that keeps tool output out of your coding agent&#x27;s context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OMP, OpenCode, Gemini CLI, Copilot CLI and 4 more agents. Zero telemetry.</p>
+<div class="meta"><span>JavaScript</span><span>45,353 stars</span><span>2,980 forks</span><span>NOASSERTION</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>antigravity</span><span>claude</span><span>claude-code</span><span>claude-code-hooks</span><span>claude-code-plugins</span><span>claude-code-skill</span><span>codex</span><span>codex-cli</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>context-mode 通过隔离工具输出、持久化会话记忆，以及 MCP 与 hooks 路由来压缩编码 Agent 的上下文占用，项目称可减少 98% 工具输出。它解决日志和命令结果淹没有效信息、长任务上下文溢出与多平台规则不一致的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可直接用于大型 Android 仓库的 Agent 协作：只注入当前模块、接口和失败日志摘要，把完整 Logcat、Gradle scan 与测试产物存盘索引；按任务路由到代码、设备、性能或安全工具，并用真实任务对比上下文成本和修复正确率。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#15</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/ccch1mneyyy/dsh-Go" target="_blank" rel="noreferrer">ccch1mneyyy/dsh-Go</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#15<small>53,636</small></span></div></div><div class="growth"><strong>+53,636 stars</strong></div></div>
+<p class="desc">dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电脑。</p>
+<div class="meta"><span>Dart</span><span>86,065 stars</span><span>3,553 forks</span><span>AGPL-3.0</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ai-agent</span><span>android</span><span>android-app</span><span>coding-agent</span><span>deepseek</span><span>deepseek-harness</span><span>dsh</span><span>dsh-plugin</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>Flutter 移动端将多种编码代理接入同一个界面，支持本机执行和远程查看电脑上的任务。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>为代理会话建立持久状态和有序事件流，测试断线重连后增量补齐日志及取消任务后的界面反馈。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#16</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/thesysdev/openui" target="_blank" rel="noreferrer">thesysdev/openui</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#16<small>13,209</small></span></div></div><div class="growth"><strong>+13,209 stars</strong></div></div>
+<p class="desc">The Open Standard for Generative UI</p>
+<div class="meta"><span>TypeScript</span><span>28,812 stars</span><span>1,857 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>ag-ui</span><span>agent</span><span>agents</span><span>ai</span><span>generative-ui</span><span>javascript</span><span>langchain</span><span>llm</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>用开放格式描述由模型生成的界面，将生成内容交给前端渲染。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可将组件白名单映射到 Compose，用固定样本测试未知组件、无效参数及加载失败。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#17</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/MengTo/Skills" target="_blank" rel="noreferrer">MengTo/Skills</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#17<small>6,176</small></span></div></div><div class="growth"><strong>+6,176 stars</strong></div></div>
+<p class="desc">Agent skills for designers and builders using Codex, Claude, Cursor, and other AI coding agents. At DesignCode, I teach courses on using AI tools to build apps and games.</p>
+<div class="meta"><span>HTML</span><span>14,739 stars</span><span>1,500 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>面向设计师和开发者的代理 Skills，覆盖图像转落地页、Three.js 场景与交互制作，将视觉参考转化为可执行的实现任务。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可迁移图像转实现的流程到 Compose：先从截图提取布局、状态与交互约束，再用 Preview 和不同屏宽的截图回归验证设计还原。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#18</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/wondelai/skills" target="_blank" rel="noreferrer">wondelai/skills</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#18<small>1,922</small></span></div></div><div class="growth"><strong>+1,922 stars</strong></div></div>
+<p class="desc">Solve business, design and code problems with the methods of well-known books. 67 agent skills, 14 of them guided projects, for Claude, ChatGPT, Codex, Gemini, Grok, Cursor, Copilot and other AI agents.</p>
+<div class="meta"><span>Shell</span><span>4,809 stars</span><span>440 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agent-plugins</span><span>agent-skills</span><span>ai-skills</span><span>business</span><span>claude-code</span><span>claude-code-marketplace</span><span>claude-code-plugin</span><span>claude-code-skills</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>把书中的商业、设计与编码方法整理为可供多种 AI 代理调用的 Skills，并提供引导式项目。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可把 Android 体验审查写成仓库内的引导任务，要求先记录页面证据，再逐项核对空态、错误恢复和可访问性。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#19</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/cursor/plugins" target="_blank" rel="noreferrer">cursor/plugins</a></h3>
+<div class="rank-badges"><span class="rank-badge daily"><b>日榜</b>#1<small>2,574</small></span><span class="rank-badge monthly"><b>月榜</b>#19<small>11,475</small></span></div></div><div class="growth"><strong>+11,475 stars</strong></div></div>
+<p class="desc">Cursor plugin specification and official plugins</p>
+<div class="meta"><span>TypeScript</span><span>32,690 stars</span><span>3,452 forks</span><span>未标注</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>未标注</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>cursor/plugins 汇总 Cursor 插件规范和官方插件，为插件结构、能力声明与参考实现提供统一入口。它解决插件作者缺少标准包格式、宿主集成约定和可信示例的问题。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>可用官方插件机制封装 Android 研发能力，如 Gradle 诊断、Compose Review、adb 流程和发布检查。重点是声明最小权限、固定工具版本、提供失败回滚与测试样例，而不是把 Cursor 插件当作 App 运行时依赖。</p></div></div></div></article><article class="rank-card">
+<div class="rank-no"><span>#20</span><small>月榜</small></div>
+<div class="rank-body"><div class="rank-head"><div><h3><a href="https://github.com/shanraisshan/claude-code-best-practice" target="_blank" rel="noreferrer">shanraisshan/claude-code-best-practice</a></h3>
+<div class="rank-badges"><span class="rank-badge monthly"><b>月榜</b>#20<small>7,784</small></span></div></div><div class="growth"><strong>+7,784 stars</strong></div></div>
+<p class="desc">from vibe coding to agentic engineering - practice makes claude perfect</p>
+<div class="meta"><span>HTML</span><span>77,125 stars</span><span>7,406 forks</span><span>MIT</span></div>
+<div class="topics"><strong class="topics-label">Topics</strong><span>agentic-ai</span><span>agentic-coding</span><span>agentic-engineering</span><span>agentic-workflow</span><span>ai</span><span>ai-agents</span><span>anthropic</span><span>best-practices</span></div>
+<div class="insights"><div class="insight usecase"><b>主要用途 / 解决的问题</b><p>整理 Claude Code 的上下文管理、工作流编排与 Skills 示例，帮助团队把临时提示整理成可重复执行的开发步骤。</p></div>
+<div class="insight android"><b>Android 开发提升</b><p>在 Android 仓库中给代理提供模块边界和现有实现入口，将代码修改与 Gradle 编译或测试验收写成独立步骤，并保存每步的实际验证结果。</p></div></div></div></article></div>
+    </section>
+  </main>
+  <footer>Generated by Codex github-trending-report skill.</footer>
+  <script>
+    const buttons = Array.from(document.querySelectorAll('.tab'));
+    const panels = Array.from(document.querySelectorAll('.period-panel'));
+    function showPeriod(period, updateHash = true) {
+      buttons.forEach(button => button.classList.toggle('active', button.dataset.period === period));
+      panels.forEach(panel => panel.classList.toggle('active', panel.dataset.period === period));
+      if (updateHash) history.replaceState(null, '', '#' + period);
+    }
+    buttons.forEach(button => button.addEventListener('click', () => showPeriod(button.dataset.period)));
+    const initial = location.hash.replace('#', '');
+    if (['daily', 'weekly', 'monthly'].includes(initial)) showPeriod(initial, false);
+  </script>
+</body>
+</html>
